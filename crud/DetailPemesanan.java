@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model detail pemesanan
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.DetailPemesanan;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,16 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud detail pemesanan
-public class DetailPemesananCRUD {
+public class DetailPemesanan {
 
     // menambahkan data detail pemesanan
-    public static boolean tambah(DetailPemesanan detailPemesanan) {
+    public static boolean tambah(model.DetailPemesanan detailPemesanan) {
         String sql = "insert into detail_pemesanan "
                 + "(id_pemesanan, id_detail_jasa, harga_jasa, subtotal) "
                 + "values (?, ?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -43,13 +41,12 @@ public class DetailPemesananCRUD {
     }
 
     // menampilkan seluruh data detail pemesanan
-    public static List<DetailPemesanan> tampil() {
-        List<DetailPemesanan> daftarDetailPemesanan = new ArrayList<>();
+    public static List<model.DetailPemesanan> tampil() {
+        List<model.DetailPemesanan> daftarDetailPemesanan = new ArrayList<>();
 
         String sql = "select * from detail_pemesanan";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarDetailPemesanan;
             }
@@ -58,7 +55,8 @@ public class DetailPemesananCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    DetailPemesanan detailPemesanan = new DetailPemesanan();
+                    model.DetailPemesanan detailPemesanan =
+                            new model.DetailPemesanan();
 
                     detailPemesanan.setIdDetailPemesanan(
                             rs.getInt("id_detail_pemesanan"));
@@ -83,14 +81,13 @@ public class DetailPemesananCRUD {
     }
 
     // mengubah data detail pemesanan
-    public static boolean ubah(DetailPemesanan detailPemesanan) {
+    public static boolean ubah(model.DetailPemesanan detailPemesanan) {
         String sql = "update detail_pemesanan set "
                 + "id_pemesanan = ?, id_detail_jasa = ?, "
                 + "harga_jasa = ?, subtotal = ? "
                 + "where id_detail_pemesanan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -117,7 +114,6 @@ public class DetailPemesananCRUD {
                 + "where id_detail_pemesanan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

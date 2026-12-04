@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model detail jasa
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.DetailJasa;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,17 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud detail jasa
-public class DetailJasaCRUD {
+public class DetailJasa {
 
     // menambahkan data detail jasa
-    public static boolean tambah(DetailJasa detailJasa) {
+    public static boolean tambah(model.DetailJasa detailJasa) {
         String sql = "insert into detail_jasa "
                 + "(id_kategori_jasa, id_editor, gambar_portofolio, "
                 + "nama_jasa, deskripsi_jasa, harga_jasa) "
                 + "values (?, ?, ?, ?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -46,13 +44,12 @@ public class DetailJasaCRUD {
     }
 
     // menampilkan seluruh data detail jasa
-    public static List<DetailJasa> tampil() {
-        List<DetailJasa> daftarDetailJasa = new ArrayList<>();
+    public static List<model.DetailJasa> tampil() {
+        List<model.DetailJasa> daftarDetailJasa = new ArrayList<>();
 
         String sql = "select * from detail_jasa";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarDetailJasa;
             }
@@ -61,7 +58,7 @@ public class DetailJasaCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    DetailJasa detailJasa = new DetailJasa();
+                    model.DetailJasa detailJasa = new model.DetailJasa();
 
                     detailJasa.setIdDetailJasa(rs.getInt("id_detail_jasa"));
                     detailJasa.setIdKategoriJasa(rs.getInt("id_kategori_jasa"));
@@ -84,14 +81,13 @@ public class DetailJasaCRUD {
     }
 
     // mengubah data detail jasa
-    public static boolean ubah(DetailJasa detailJasa) {
+    public static boolean ubah(model.DetailJasa detailJasa) {
         String sql = "update detail_jasa set "
                 + "id_kategori_jasa = ?, id_editor = ?, gambar_portofolio = ?, "
                 + "nama_jasa = ?, deskripsi_jasa = ?, harga_jasa = ? "
                 + "where id_detail_jasa = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -119,7 +115,6 @@ public class DetailJasaCRUD {
         String sql = "delete from detail_jasa where id_detail_jasa = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

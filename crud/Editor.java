@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model editor
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.Editor;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,15 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud editor
-public class EditorCRUD {
+public class Editor {
 
     // menambahkan data editor
-    public static boolean tambah(Editor editor) {
+    public static boolean tambah(model.Editor editor) {
         String sql = "insert into editor (username, no_wa, username_ig) "
                 + "values (?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -41,13 +39,12 @@ public class EditorCRUD {
     }
 
     // menampilkan seluruh data editor
-    public static List<Editor> tampil() {
-        List<Editor> daftarEditor = new ArrayList<>();
+    public static List<model.Editor> tampil() {
+        List<model.Editor> daftarEditor = new ArrayList<>();
 
         String sql = "select * from editor";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarEditor;
             }
@@ -56,7 +53,7 @@ public class EditorCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    Editor editor = new Editor();
+                    model.Editor editor = new model.Editor();
 
                     editor.setIdEditor(rs.getInt("id_editor"));
                     editor.setUsername(rs.getString("username"));
@@ -75,12 +72,11 @@ public class EditorCRUD {
     }
 
     // mengubah data editor
-    public static boolean ubah(Editor editor) {
+    public static boolean ubah(model.Editor editor) {
         String sql = "update editor set username = ?, no_wa = ?, "
                 + "username_ig = ? where id_editor = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -105,7 +101,6 @@ public class EditorCRUD {
         String sql = "delete from editor where id_editor = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

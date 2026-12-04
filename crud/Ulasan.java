@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model ulasan
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.Ulasan;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,16 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud ulasan
-public class UlasanCRUD {
+public class Ulasan {
 
     // menambahkan data ulasan
-    public static boolean tambah(Ulasan ulasan) {
+    public static boolean tambah(model.Ulasan ulasan) {
         String sql = "insert into ulasan "
                 + "(id_pemesanan, rating, komentar) "
                 + "values (?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -42,13 +40,12 @@ public class UlasanCRUD {
     }
 
     // menampilkan seluruh data ulasan
-    public static List<Ulasan> tampil() {
-        List<Ulasan> daftarUlasan = new ArrayList<>();
+    public static List<model.Ulasan> tampil() {
+        List<model.Ulasan> daftarUlasan = new ArrayList<>();
 
         String sql = "select * from ulasan";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarUlasan;
             }
@@ -57,7 +54,7 @@ public class UlasanCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    Ulasan ulasan = new Ulasan();
+                    model.Ulasan ulasan = new model.Ulasan();
 
                     ulasan.setIdUlasan(rs.getInt("id_ulasan"));
                     ulasan.setIdPemesanan(rs.getInt("id_pemesanan"));
@@ -77,13 +74,12 @@ public class UlasanCRUD {
     }
 
     // mengubah data ulasan
-    public static boolean ubah(Ulasan ulasan) {
+    public static boolean ubah(model.Ulasan ulasan) {
         String sql = "update ulasan set "
                 + "id_pemesanan = ?, rating = ?, komentar = ? "
                 + "where id_ulasan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -108,7 +104,6 @@ public class UlasanCRUD {
         String sql = "delete from ulasan where id_ulasan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

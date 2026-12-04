@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model pembayaran
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.Pembayaran;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,17 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud pembayaran
-public class PembayaranCRUD {
+public class Pembayaran {
 
     // menambahkan data pembayaran
-    public static boolean tambah(Pembayaran pembayaran) {
+    public static boolean tambah(model.Pembayaran pembayaran) {
         String sql = "insert into pembayaran "
                 + "(id_pemesanan, tanggal_pembayaran, jumlah_pembayaran, "
                 + "bukti_pembayaran, status_pembayaran) "
                 + "values (?, ?, ?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -51,13 +49,12 @@ public class PembayaranCRUD {
     }
 
     // menampilkan seluruh data pembayaran
-    public static List<Pembayaran> tampil() {
-        List<Pembayaran> daftarPembayaran = new ArrayList<>();
+    public static List<model.Pembayaran> tampil() {
+        List<model.Pembayaran> daftarPembayaran = new ArrayList<>();
 
         String sql = "select * from pembayaran";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarPembayaran;
             }
@@ -66,7 +63,7 @@ public class PembayaranCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    Pembayaran pembayaran = new Pembayaran();
+                    model.Pembayaran pembayaran = new model.Pembayaran();
 
                     pembayaran.setIdPembayaran(rs.getInt("id_pembayaran"));
                     pembayaran.setIdPemesanan(rs.getInt("id_pemesanan"));
@@ -91,14 +88,13 @@ public class PembayaranCRUD {
     }
 
     // mengubah data pembayaran
-    public static boolean ubah(Pembayaran pembayaran) {
+    public static boolean ubah(model.Pembayaran pembayaran) {
         String sql = "update pembayaran set "
                 + "id_pemesanan = ?, tanggal_pembayaran = ?, "
                 + "jumlah_pembayaran = ?, bukti_pembayaran = ?, "
                 + "status_pembayaran = ? where id_pembayaran = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -131,7 +127,6 @@ public class PembayaranCRUD {
         String sql = "delete from pembayaran where id_pembayaran = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model kategori jasa
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.KategoriJasa;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,14 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud kategori jasa
-public class KategoriJasaCRUD {
+public class KategoriJasa {
 
     // menambahkan data kategori jasa
-    public static boolean tambah(KategoriJasa kategoriJasa) {
+    public static boolean tambah(model.KategoriJasa kategoriJasa) {
         String sql = "insert into kategori_jasa (nama_kategori) values (?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -38,13 +36,12 @@ public class KategoriJasaCRUD {
     }
 
     // menampilkan seluruh data kategori jasa
-    public static List<KategoriJasa> tampil() {
-        List<KategoriJasa> daftarKategori = new ArrayList<>();
+    public static List<model.KategoriJasa> tampil() {
+        List<model.KategoriJasa> daftarKategori = new ArrayList<>();
 
         String sql = "select * from kategori_jasa";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarKategori;
             }
@@ -53,7 +50,7 @@ public class KategoriJasaCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    KategoriJasa kategoriJasa = new KategoriJasa();
+                    model.KategoriJasa kategoriJasa = new model.KategoriJasa();
 
                     kategoriJasa.setIdKategoriJasa(rs.getInt("id_kategori_jasa"));
                     kategoriJasa.setNamaKategori(rs.getString("nama_kategori"));
@@ -70,12 +67,11 @@ public class KategoriJasaCRUD {
     }
 
     // mengubah nama kategori jasa
-    public static boolean ubah(KategoriJasa kategoriJasa) {
+    public static boolean ubah(model.KategoriJasa kategoriJasa) {
         String sql = "update kategori_jasa set nama_kategori = ? "
                 + "where id_kategori_jasa = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -98,7 +94,6 @@ public class KategoriJasaCRUD {
         String sql = "delete from kategori_jasa where id_kategori_jasa = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }

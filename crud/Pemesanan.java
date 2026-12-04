@@ -1,8 +1,7 @@
 package crud;
 
-// mengimpor class database dan model pemesanan
+// mengimpor class database
 import db_koneksi.DatabaseConnection;
-import model.Pemesanan;
 
 // mengimpor library sql dan collection
 import java.sql.Connection;
@@ -13,16 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 // class untuk mengatur operasi crud pemesanan
-public class PemesananCRUD {
+public class Pemesanan {
 
     // menambahkan data pemesanan
-    public static boolean tambah(Pemesanan pemesanan) {
+    public static boolean tambah(model.Pemesanan pemesanan) {
         String sql = "insert into pemesanan "
                 + "(id_customer, total_harga, status_pemesanan) "
                 + "values (?, ?, ?)";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -42,13 +40,12 @@ public class PemesananCRUD {
     }
 
     // menampilkan seluruh data pemesanan
-    public static List<Pemesanan> tampil() {
-        List<Pemesanan> daftarPemesanan = new ArrayList<>();
+    public static List<model.Pemesanan> tampil() {
+        List<model.Pemesanan> daftarPemesanan = new ArrayList<>();
 
         String sql = "select * from pemesanan";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return daftarPemesanan;
             }
@@ -57,11 +54,12 @@ public class PemesananCRUD {
                  ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
-                    Pemesanan pemesanan = new Pemesanan();
+                    model.Pemesanan pemesanan = new model.Pemesanan();
 
                     pemesanan.setIdPemesanan(rs.getInt("id_pemesanan"));
                     pemesanan.setIdCustomer(rs.getInt("id_customer"));
-                    pemesanan.setTanggalPemesanan(rs.getTimestamp("tanggal_pemesanan"));
+                    pemesanan.setTanggalPemesanan(
+                            rs.getTimestamp("tanggal_pemesanan"));
                     pemesanan.setTotalHarga(rs.getInt("total_harga"));
                     pemesanan.setStatusPemesanan(rs.getString("status_pemesanan"));
 
@@ -77,13 +75,12 @@ public class PemesananCRUD {
     }
 
     // mengubah data pemesanan
-    public static boolean ubah(Pemesanan pemesanan) {
+    public static boolean ubah(model.Pemesanan pemesanan) {
         String sql = "update pemesanan set "
                 + "id_customer = ?, total_harga = ?, status_pemesanan = ? "
                 + "where id_pemesanan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
@@ -108,7 +105,6 @@ public class PemesananCRUD {
         String sql = "delete from pemesanan where id_pemesanan = ?";
 
         try (Connection koneksi = DatabaseConnection.getConnection()) {
-
             if (koneksi == null) {
                 return false;
             }
