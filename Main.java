@@ -1,5 +1,5 @@
 // mengimpor class koneksi database
-import frontend.db_koneksi.DatabaseConnection;
+import db_koneksi.DatabaseConnection;
 
 // class utama aplikasi
 public class Main {

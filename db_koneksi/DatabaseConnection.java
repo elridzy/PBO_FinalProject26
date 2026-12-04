@@ -1,4 +1,4 @@
-package frontend.db_koneksi;
+package db_koneksi;
 
 // mengimpor library untuk koneksi database
 import java.sql.Connection;
