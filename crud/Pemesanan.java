@@ -1,98 +1,88 @@
 package crud;
 
-// mengimpor class database
 import db_koneksi.DatabaseConnection;
-
-// mengimpor library sql dan collection
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// class untuk mengatur operasi crud pemesanan
+// class untuk mengatur crud pemesanan
 public class Pemesanan {
 
-    // menambahkan data pemesanan
-    public static boolean tambah(model.Pemesanan pemesanan) {
+    // menambahkan data pemesanan dan mengambil id yang terbentuk
+    public static int tambahDanAmbilId(model.Pemesanan pemesanan) {
         String sql = "insert into pemesanan "
-                + "(id_customer, total_harga, status_pemesanan) "
-                + "values (?, ?, ?)";
+                   + "(id_customer, total_harga, status_pemesanan) "
+                   + "values (?, ?, ?)";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                 sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, pemesanan.getIdCustomer());
-                ps.setInt(2, pemesanan.getTotalHarga());
-                ps.setString(3, pemesanan.getStatusPemesanan());
+            ps.setInt(1, pemesanan.getIdCustomer());
+            ps.setInt(2, pemesanan.getTotalHarga());
+            ps.setString(3, pemesanan.getStatusPemesanan());
 
-                return ps.executeUpdate() > 0;
+            int hasil = ps.executeUpdate();
+
+            if (hasil > 0) {
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        return rs.getInt(1);
+                    }
+                }
             }
 
         } catch (SQLException e) {
             System.out.println("gagal menambahkan pemesanan: " + e.getMessage());
-            return false;
         }
+
+        return 0;
+    }
+
+    // menambahkan data pemesanan
+    public static boolean tambah(model.Pemesanan pemesanan) {
+        return tambahDanAmbilId(pemesanan) > 0;
     }
 
     // menampilkan seluruh data pemesanan
     public static List<model.Pemesanan> tampil() {
-        List<model.Pemesanan> daftarPemesanan = new ArrayList<>();
+        List<model.Pemesanan> daftar = new ArrayList<>();
+        String sql = "select * from pemesanan order by id_pemesanan";
 
-        String sql = "select * from pemesanan";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return daftarPemesanan;
-            }
-
-            try (PreparedStatement ps = koneksi.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-
-                while (rs.next()) {
-                    model.Pemesanan pemesanan = new model.Pemesanan();
-
-                    pemesanan.setIdPemesanan(rs.getInt("id_pemesanan"));
-                    pemesanan.setIdCustomer(rs.getInt("id_customer"));
-                    pemesanan.setTanggalPemesanan(
-                            rs.getTimestamp("tanggal_pemesanan"));
-                    pemesanan.setTotalHarga(rs.getInt("total_harga"));
-                    pemesanan.setStatusPemesanan(rs.getString("status_pemesanan"));
-
-                    daftarPemesanan.add(pemesanan);
-                }
+            while (rs.next()) {
+                daftar.add(new model.Pemesanan(
+                    rs.getInt("id_pemesanan"),
+                    rs.getInt("id_customer"),
+                    rs.getInt("total_harga"),
+                    rs.getString("status_pemesanan")
+                ));
             }
 
         } catch (SQLException e) {
             System.out.println("gagal menampilkan pemesanan: " + e.getMessage());
         }
 
-        return daftarPemesanan;
+        return daftar;
     }
 
     // mengubah data pemesanan
     public static boolean ubah(model.Pemesanan pemesanan) {
-        String sql = "update pemesanan set "
-                + "id_customer = ?, total_harga = ?, status_pemesanan = ? "
-                + "where id_pemesanan = ?";
+        String sql = "update pemesanan set id_customer = ?, total_harga = ?, "
+                   + "status_pemesanan = ? where id_pemesanan = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, pemesanan.getIdCustomer());
-                ps.setInt(2, pemesanan.getTotalHarga());
-                ps.setString(3, pemesanan.getStatusPemesanan());
-                ps.setInt(4, pemesanan.getIdPemesanan());
+            ps.setInt(1, pemesanan.getIdCustomer());
+            ps.setInt(2, pemesanan.getTotalHarga());
+            ps.setString(3, pemesanan.getStatusPemesanan());
+            ps.setInt(4, pemesanan.getIdPemesanan());
 
-                return ps.executeUpdate() > 0;
-            }
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal mengubah pemesanan: " + e.getMessage());
@@ -100,20 +90,15 @@ public class Pemesanan {
         }
     }
 
-    // menghapus data pemesanan berdasarkan id
+    // menghapus data pemesanan
     public static boolean hapus(int idPemesanan) {
         String sql = "delete from pemesanan where id_pemesanan = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, idPemesanan);
-
-                return ps.executeUpdate() > 0;
-            }
+            ps.setInt(1, idPemesanan);
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal menghapus pemesanan: " + e.getMessage());

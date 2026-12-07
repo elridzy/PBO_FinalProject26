@@ -1,9 +1,8 @@
 package controller;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur penghubung frame dan service pembayaran
+// class untuk mengatur controller pembayaran
 public class Pembayaran {
 
     // menambahkan data pembayaran
@@ -21,7 +20,7 @@ public class Pembayaran {
         return service.Pembayaran.ubah(pembayaran);
     }
 
-    // menghapus data pembayaran berdasarkan id
+    // menghapus data pembayaran
     public static boolean hapus(int idPembayaran) {
         return service.Pembayaran.hapus(idPembayaran);
     }

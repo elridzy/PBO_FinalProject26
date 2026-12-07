@@ -1,26 +1,13 @@
 package service;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur proses data detail pemesanan
+// class untuk mengatur layanan detail pemesanan
 public class DetailPemesanan {
 
-    // memvalidasi dan menambahkan data detail pemesanan
-    public static boolean tambah(model.DetailPemesanan detailPemesanan) {
-
-        if (detailPemesanan == null) {
-            return false;
-        }
-
-        if (detailPemesanan.getIdPemesanan() <= 0
-                || detailPemesanan.getIdDetailJasa() <= 0
-                || detailPemesanan.getHargaJasa() <= 0
-                || detailPemesanan.getSubtotal() <= 0) {
-            return false;
-        }
-
-        return crud.DetailPemesanan.tambah(detailPemesanan);
+    // menambahkan data detail pemesanan
+    public static boolean tambah(model.DetailPemesanan detail) {
+        return crud.DetailPemesanan.tambah(detail);
     }
 
     // menampilkan seluruh data detail pemesanan
@@ -28,31 +15,18 @@ public class DetailPemesanan {
         return crud.DetailPemesanan.tampil();
     }
 
-    // memvalidasi dan mengubah data detail pemesanan
-    public static boolean ubah(model.DetailPemesanan detailPemesanan) {
-
-        if (detailPemesanan == null
-                || detailPemesanan.getIdDetailPemesanan() <= 0) {
-            return false;
-        }
-
-        if (detailPemesanan.getIdPemesanan() <= 0
-                || detailPemesanan.getIdDetailJasa() <= 0
-                || detailPemesanan.getHargaJasa() <= 0
-                || detailPemesanan.getSubtotal() <= 0) {
-            return false;
-        }
-
-        return crud.DetailPemesanan.ubah(detailPemesanan);
+    // menampilkan detail berdasarkan id pemesanan
+    public static List<model.DetailPemesanan> tampilBerdasarkanPemesanan(int idPemesanan) {
+        return crud.DetailPemesanan.tampilBerdasarkanPemesanan(idPemesanan);
     }
 
-    // memvalidasi dan menghapus detail pemesanan
+    // mengubah data detail pemesanan
+    public static boolean ubah(model.DetailPemesanan detail) {
+        return crud.DetailPemesanan.ubah(detail);
+    }
+
+    // menghapus data detail pemesanan
     public static boolean hapus(int idDetailPemesanan) {
-
-        if (idDetailPemesanan <= 0) {
-            return false;
-        }
-
         return crud.DetailPemesanan.hapus(idDetailPemesanan);
     }
 }

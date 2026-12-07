@@ -1,33 +1,23 @@
 package crud;
 
-// mengimpor class database
 import db_koneksi.DatabaseConnection;
-
-// mengimpor library sql dan collection
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// class untuk mengatur operasi crud kategori jasa
+// class untuk mengatur crud kategori jasa
 public class KategoriJasa {
 
     // menambahkan data kategori jasa
-    public static boolean tambah(model.KategoriJasa kategoriJasa) {
+    public static boolean tambah(model.KategoriJasa kategori) {
         String sql = "insert into kategori_jasa (nama_kategori) values (?)";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setString(1, kategoriJasa.getNamaKategori());
+            ps.setString(1, kategori.getNamaKategori());
 
-                return ps.executeUpdate() > 0;
-            }
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal menambahkan kategori jasa: " + e.getMessage());
@@ -37,51 +27,39 @@ public class KategoriJasa {
 
     // menampilkan seluruh data kategori jasa
     public static List<model.KategoriJasa> tampil() {
-        List<model.KategoriJasa> daftarKategori = new ArrayList<>();
+        List<model.KategoriJasa> daftar = new ArrayList<>();
+        String sql = "select * from kategori_jasa order by id_kategori_jasa";
 
-        String sql = "select * from kategori_jasa";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return daftarKategori;
-            }
-
-            try (PreparedStatement ps = koneksi.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-
-                while (rs.next()) {
-                    model.KategoriJasa kategoriJasa = new model.KategoriJasa();
-
-                    kategoriJasa.setIdKategoriJasa(rs.getInt("id_kategori_jasa"));
-                    kategoriJasa.setNamaKategori(rs.getString("nama_kategori"));
-
-                    daftarKategori.add(kategoriJasa);
-                }
+            while (rs.next()) {
+                daftar.add(new model.KategoriJasa(
+                    rs.getInt("id_kategori_jasa"),
+                    rs.getString("nama_kategori")
+                ));
             }
 
         } catch (SQLException e) {
             System.out.println("gagal menampilkan kategori jasa: " + e.getMessage());
         }
 
-        return daftarKategori;
+        return daftar;
     }
 
-    // mengubah nama kategori jasa
-    public static boolean ubah(model.KategoriJasa kategoriJasa) {
+    // mengubah data kategori jasa
+    public static boolean ubah(model.KategoriJasa kategori) {
         String sql = "update kategori_jasa set nama_kategori = ? "
-                + "where id_kategori_jasa = ?";
+                   + "where id_kategori_jasa = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setString(1, kategoriJasa.getNamaKategori());
-                ps.setInt(2, kategoriJasa.getIdKategoriJasa());
+            ps.setString(1, kategori.getNamaKategori());
+            ps.setInt(2, kategori.getIdKategoriJasa());
 
-                return ps.executeUpdate() > 0;
-            }
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal mengubah kategori jasa: " + e.getMessage());
@@ -89,20 +67,15 @@ public class KategoriJasa {
         }
     }
 
-    // menghapus kategori jasa berdasarkan id
+    // menghapus data kategori jasa
     public static boolean hapus(int idKategoriJasa) {
         String sql = "delete from kategori_jasa where id_kategori_jasa = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, idKategoriJasa);
-
-                return ps.executeUpdate() > 0;
-            }
+            ps.setInt(1, idKategoriJasa);
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal menghapus kategori jasa: " + e.getMessage());

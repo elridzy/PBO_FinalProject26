@@ -1,35 +1,26 @@
 package crud;
 
-// mengimpor class database
 import db_koneksi.DatabaseConnection;
-
-// mengimpor library sql dan collection
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// class untuk mengatur operasi crud customer
+// class untuk mengatur crud customer
 public class Customer {
 
     // menambahkan data customer
     public static boolean tambah(model.Customer customer) {
-        String sql = "insert into customer "
-                + "(nama_customer, email, no_wa, password) "
-                + "values (?, ?, ?, ?)";
+        String sql = "insert into customer (nama_customer, no_wa) values (?, ?)";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+
+            if (conn == null) {
                 return false;
             }
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, customer.getNamaCustomer());
-                ps.setString(2, customer.getEmail());
-                ps.setString(3, customer.getNoWa());
-                ps.setString(4, customer.getPassword());
+                ps.setString(2, customer.getNoWa());
 
                 return ps.executeUpdate() > 0;
             }
@@ -42,29 +33,24 @@ public class Customer {
 
     // menampilkan seluruh data customer
     public static List<model.Customer> tampil() {
-        List<model.Customer> daftarCustomer = new ArrayList<>();
+        List<model.Customer> daftar = new ArrayList<>();
+        String sql = "select * from customer order by id_customer";
 
-        String sql = "select * from customer";
+        try (Connection conn = DatabaseConnection.getConnection()) {
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return daftarCustomer;
+            if (conn == null) {
+                return daftar;
             }
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery(sql)) {
 
                 while (rs.next()) {
-                    model.Customer customer = new model.Customer();
-
-                    customer.setIdCustomer(rs.getInt("id_customer"));
-                    customer.setNamaCustomer(rs.getString("nama_customer"));
-                    customer.setEmail(rs.getString("email"));
-                    customer.setNoWa(rs.getString("no_wa"));
-                    customer.setPassword(rs.getString("password"));
-                    customer.setTanggalDaftar(rs.getTimestamp("tanggal_daftar"));
-
-                    daftarCustomer.add(customer);
+                    daftar.add(new model.Customer(
+                        rs.getInt("id_customer"),
+                        rs.getString("nama_customer"),
+                        rs.getString("no_wa")
+                    ));
                 }
             }
 
@@ -72,26 +58,24 @@ public class Customer {
             System.out.println("gagal menampilkan customer: " + e.getMessage());
         }
 
-        return daftarCustomer;
+        return daftar;
     }
 
     // mengubah data customer
     public static boolean ubah(model.Customer customer) {
-        String sql = "update customer set "
-                + "nama_customer = ?, email = ?, no_wa = ?, password = ? "
-                + "where id_customer = ?";
+        String sql = "update customer set nama_customer = ?, no_wa = ? "
+                   + "where id_customer = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+
+            if (conn == null) {
                 return false;
             }
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, customer.getNamaCustomer());
-                ps.setString(2, customer.getEmail());
-                ps.setString(3, customer.getNoWa());
-                ps.setString(4, customer.getPassword());
-                ps.setInt(5, customer.getIdCustomer());
+                ps.setString(2, customer.getNoWa());
+                ps.setInt(3, customer.getIdCustomer());
 
                 return ps.executeUpdate() > 0;
             }
@@ -102,16 +86,17 @@ public class Customer {
         }
     }
 
-    // menghapus data customer berdasarkan id
+    // menghapus data customer
     public static boolean hapus(int idCustomer) {
         String sql = "delete from customer where id_customer = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+
+            if (conn == null) {
                 return false;
             }
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setInt(1, idCustomer);
 
                 return ps.executeUpdate() > 0;

@@ -1,29 +1,13 @@
 package service;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur proses data detail jasa
+// class untuk mengatur layanan detail jasa
 public class DetailJasa {
 
-    // memvalidasi dan menambahkan data detail jasa
-    public static boolean tambah(model.DetailJasa detailJasa) {
-
-        if (detailJasa == null) {
-            return false;
-        }
-
-        if (detailJasa.getIdKategoriJasa() <= 0
-                || detailJasa.getIdEditor() <= 0
-                || detailJasa.getGambarPortofolio() == null
-                || detailJasa.getGambarPortofolio().trim().isEmpty()
-                || detailJasa.getNamaJasa() == null
-                || detailJasa.getNamaJasa().trim().isEmpty()
-                || detailJasa.getHargaJasa() <= 0) {
-            return false;
-        }
-
-        return crud.DetailJasa.tambah(detailJasa);
+    // menambahkan data detail jasa
+    public static boolean tambah(model.DetailJasa detail) {
+        return crud.DetailJasa.tambah(detail);
     }
 
     // menampilkan seluruh data detail jasa
@@ -31,33 +15,13 @@ public class DetailJasa {
         return crud.DetailJasa.tampil();
     }
 
-    // memvalidasi dan mengubah data detail jasa
-    public static boolean ubah(model.DetailJasa detailJasa) {
-
-        if (detailJasa == null || detailJasa.getIdDetailJasa() <= 0) {
-            return false;
-        }
-
-        if (detailJasa.getIdKategoriJasa() <= 0
-                || detailJasa.getIdEditor() <= 0
-                || detailJasa.getGambarPortofolio() == null
-                || detailJasa.getGambarPortofolio().trim().isEmpty()
-                || detailJasa.getNamaJasa() == null
-                || detailJasa.getNamaJasa().trim().isEmpty()
-                || detailJasa.getHargaJasa() <= 0) {
-            return false;
-        }
-
-        return crud.DetailJasa.ubah(detailJasa);
+    // mengubah data detail jasa
+    public static boolean ubah(model.DetailJasa detail) {
+        return crud.DetailJasa.ubah(detail);
     }
 
-    // memvalidasi dan menghapus detail jasa
+    // menghapus data detail jasa
     public static boolean hapus(int idDetailJasa) {
-
-        if (idDetailJasa <= 0) {
-            return false;
-        }
-
         return crud.DetailJasa.hapus(idDetailJasa);
     }
 }

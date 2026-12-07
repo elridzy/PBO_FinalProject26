@@ -1,27 +1,23 @@
 package model;
 
-// class untuk merepresentasikan data editor
+// class untuk menyimpan data editor
 public class Editor {
 
-    // deklarasi atribut editor
     private int idEditor;
-    private String username;
+    private String namaEditor;
     private String noWa;
     private String usernameIg;
 
-    // constructor kosong
     public Editor() {
     }
 
-    // constructor dengan parameter
-    public Editor(int idEditor, String username, String noWa, String usernameIg) {
+    public Editor(int idEditor, String namaEditor, String noWa, String usernameIg) {
         this.idEditor = idEditor;
-        this.username = username;
+        this.namaEditor = namaEditor;
         this.noWa = noWa;
         this.usernameIg = usernameIg;
     }
 
-    // getter dan setter
     public int getIdEditor() {
         return idEditor;
     }
@@ -30,12 +26,12 @@ public class Editor {
         this.idEditor = idEditor;
     }
 
-    public String getUsername() {
-        return username;
+    public String getNamaEditor() {
+        return namaEditor;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setNamaEditor(String namaEditor) {
+        this.namaEditor = namaEditor;
     }
 
     public String getNoWa() {

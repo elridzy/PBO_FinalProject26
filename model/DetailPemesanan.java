@@ -1,30 +1,28 @@
 package model;
 
-// class untuk merepresentasikan data detail pemesanan
+// class untuk menyimpan data detail pemesanan
 public class DetailPemesanan {
 
-    // deklarasi atribut detail pemesanan
     private int idDetailPemesanan;
     private int idPemesanan;
     private int idDetailJasa;
+    private int jumlahJasa;
     private int hargaJasa;
     private int subtotal;
 
-    // constructor kosong
     public DetailPemesanan() {
     }
 
-    // constructor dengan parameter
     public DetailPemesanan(int idDetailPemesanan, int idPemesanan,
-                           int idDetailJasa, int hargaJasa, int subtotal) {
+            int idDetailJasa, int jumlahJasa, int hargaJasa, int subtotal) {
         this.idDetailPemesanan = idDetailPemesanan;
         this.idPemesanan = idPemesanan;
         this.idDetailJasa = idDetailJasa;
+        this.jumlahJasa = jumlahJasa;
         this.hargaJasa = hargaJasa;
         this.subtotal = subtotal;
     }
 
-    // getter dan setter
     public int getIdDetailPemesanan() {
         return idDetailPemesanan;
     }
@@ -47,6 +45,14 @@ public class DetailPemesanan {
 
     public void setIdDetailJasa(int idDetailJasa) {
         this.idDetailJasa = idDetailJasa;
+    }
+
+    public int getJumlahJasa() {
+        return jumlahJasa;
+    }
+
+    public void setJumlahJasa(int jumlahJasa) {
+        this.jumlahJasa = jumlahJasa;
     }
 
     public int getHargaJasa() {

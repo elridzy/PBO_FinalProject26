@@ -1,24 +1,12 @@
 package service;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur proses data ulasan
+// class untuk mengatur layanan ulasan
 public class Ulasan {
 
-    // memvalidasi dan menambahkan data ulasan
+    // menambahkan data ulasan
     public static boolean tambah(model.Ulasan ulasan) {
-
-        if (ulasan == null) {
-            return false;
-        }
-
-        if (ulasan.getIdPemesanan() <= 0
-                || ulasan.getRating() < 1
-                || ulasan.getRating() > 5) {
-            return false;
-        }
-
         return crud.Ulasan.tambah(ulasan);
     }
 
@@ -27,29 +15,13 @@ public class Ulasan {
         return crud.Ulasan.tampil();
     }
 
-    // memvalidasi dan mengubah data ulasan
+    // mengubah data ulasan
     public static boolean ubah(model.Ulasan ulasan) {
-
-        if (ulasan == null || ulasan.getIdUlasan() <= 0) {
-            return false;
-        }
-
-        if (ulasan.getIdPemesanan() <= 0
-                || ulasan.getRating() < 1
-                || ulasan.getRating() > 5) {
-            return false;
-        }
-
         return crud.Ulasan.ubah(ulasan);
     }
 
-    // memvalidasi dan menghapus data ulasan
+    // menghapus data ulasan
     public static boolean hapus(int idUlasan) {
-
-        if (idUlasan <= 0) {
-            return false;
-        }
-
         return crud.Ulasan.hapus(idUlasan);
     }
 }

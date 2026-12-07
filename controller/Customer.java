@@ -1,9 +1,8 @@
 package controller;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur penghubung frame dan service customer
+// class untuk mengatur controller customer
 public class Customer {
 
     // menambahkan data customer
@@ -21,7 +20,7 @@ public class Customer {
         return service.Customer.ubah(customer);
     }
 
-    // menghapus data customer berdasarkan id
+    // menghapus data customer
     public static boolean hapus(int idCustomer) {
         return service.Customer.hapus(idCustomer);
     }

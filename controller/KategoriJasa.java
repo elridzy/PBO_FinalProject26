@@ -1,14 +1,13 @@
 package controller;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur penghubung frame dan service kategori jasa
+// class untuk mengatur controller kategori jasa
 public class KategoriJasa {
 
-    // menambahkan kategori jasa
-    public static boolean tambah(model.KategoriJasa kategoriJasa) {
-        return service.KategoriJasa.tambah(kategoriJasa);
+    // menambahkan data kategori jasa
+    public static boolean tambah(model.KategoriJasa kategori) {
+        return service.KategoriJasa.tambah(kategori);
     }
 
     // menampilkan seluruh data kategori jasa
@@ -16,12 +15,12 @@ public class KategoriJasa {
         return service.KategoriJasa.tampil();
     }
 
-    // mengubah kategori jasa
-    public static boolean ubah(model.KategoriJasa kategoriJasa) {
-        return service.KategoriJasa.ubah(kategoriJasa);
+    // mengubah data kategori jasa
+    public static boolean ubah(model.KategoriJasa kategori) {
+        return service.KategoriJasa.ubah(kategori);
     }
 
-    // menghapus kategori jasa berdasarkan id
+    // menghapus data kategori jasa
     public static boolean hapus(int idKategoriJasa) {
         return service.KategoriJasa.hapus(idKategoriJasa);
     }

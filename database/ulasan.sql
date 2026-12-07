@@ -1,11 +1,12 @@
 create table ulasan (
-
+    
     id_ulasan int auto_increment primary key,
-    id_pemesanan int not null unique,
+    id_detail_pemesanan int not null unique,
     rating int not null,
     komentar text,
-    tanggal_ulasan datetime default current_timestamp,
 
-    foreign key (id_pemesanan)
-        references pemesanan(id_pemesanan)
+    foreign key (id_detail_pemesanan)
+        references detail_pemesanan(id_detail_pemesanan),
+
+    check (rating between 1 and 5)
 );

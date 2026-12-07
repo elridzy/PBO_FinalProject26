@@ -1,17 +1,18 @@
-// mengimpor class koneksi database
-import db_koneksi.DatabaseConnection;
+// mengimpor class dashboard
+import frame.Dashboard;
 
-// class utama aplikasi
+// class utama untuk menjalankan aplikasi
 public class Main {
 
-    // method utama untuk menjalankan program
     public static void main(String[] args) {
 
-        // mencoba menghubungkan aplikasi ke database
-        if (DatabaseConnection.getConnection() != null) {
-            System.out.println("koneksi database berhasil!");
-        } else {
-            System.out.println("koneksi database gagal!");
-        }
+        // menjalankan aplikasi melalui event dispatch thread
+        javax.swing.SwingUtilities.invokeLater(() -> {
+
+            // menampilkan halaman dashboard
+            Dashboard dashboard = new Dashboard();
+            dashboard.setVisible(true);
+
+        });
     }
 }

@@ -1,30 +1,24 @@
 package model;
 
-// class untuk merepresentasikan data ulasan
+// class untuk menyimpan data ulasan
 public class Ulasan {
 
-    // deklarasi atribut ulasan
     private int idUlasan;
-    private int idPemesanan;
+    private int idDetailPemesanan;
     private int rating;
     private String komentar;
-    private java.sql.Timestamp tanggalUlasan;
 
-    // constructor kosong
     public Ulasan() {
     }
 
-    // constructor dengan parameter
-    public Ulasan(int idUlasan, int idPemesanan, int rating,
-                  String komentar, java.sql.Timestamp tanggalUlasan) {
+    public Ulasan(int idUlasan, int idDetailPemesanan,
+            int rating, String komentar) {
         this.idUlasan = idUlasan;
-        this.idPemesanan = idPemesanan;
+        this.idDetailPemesanan = idDetailPemesanan;
         this.rating = rating;
         this.komentar = komentar;
-        this.tanggalUlasan = tanggalUlasan;
     }
 
-    // getter dan setter
     public int getIdUlasan() {
         return idUlasan;
     }
@@ -33,12 +27,12 @@ public class Ulasan {
         this.idUlasan = idUlasan;
     }
 
-    public int getIdPemesanan() {
-        return idPemesanan;
+    public int getIdDetailPemesanan() {
+        return idDetailPemesanan;
     }
 
-    public void setIdPemesanan(int idPemesanan) {
-        this.idPemesanan = idPemesanan;
+    public void setIdDetailPemesanan(int idDetailPemesanan) {
+        this.idDetailPemesanan = idDetailPemesanan;
     }
 
     public int getRating() {
@@ -55,13 +49,5 @@ public class Ulasan {
 
     public void setKomentar(String komentar) {
         this.komentar = komentar;
-    }
-
-    public java.sql.Timestamp getTanggalUlasan() {
-        return tanggalUlasan;
-    }
-
-    public void setTanggalUlasan(java.sql.Timestamp tanggalUlasan) {
-        this.tanggalUlasan = tanggalUlasan;
     }
 }

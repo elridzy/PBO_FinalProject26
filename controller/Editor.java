@@ -1,9 +1,8 @@
 package controller;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur penghubung frame dan service editor
+// class untuk mengatur controller editor
 public class Editor {
 
     // menambahkan data editor
@@ -21,7 +20,7 @@ public class Editor {
         return service.Editor.ubah(editor);
     }
 
-    // menghapus data editor berdasarkan id
+    // menghapus data editor
     public static boolean hapus(int idEditor) {
         return service.Editor.hapus(idEditor);
     }

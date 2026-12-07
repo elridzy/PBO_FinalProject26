@@ -1,9 +1,8 @@
 package controller;
 
-// mengimpor library collection
 import java.util.List;
 
-// class untuk mengatur penghubung frame dan service ulasan
+// class untuk mengatur controller ulasan
 public class Ulasan {
 
     // menambahkan data ulasan
@@ -21,7 +20,7 @@ public class Ulasan {
         return service.Ulasan.ubah(ulasan);
     }
 
-    // menghapus data ulasan berdasarkan id
+    // menghapus data ulasan
     public static boolean hapus(int idUlasan) {
         return service.Ulasan.hapus(idUlasan);
     }

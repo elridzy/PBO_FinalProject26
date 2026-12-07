@@ -1,38 +1,29 @@
 package crud;
 
-// mengimpor class database
 import db_koneksi.DatabaseConnection;
-
-// mengimpor library sql dan collection
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// class untuk mengatur operasi crud detail pemesanan
+// class untuk mengatur crud detail pemesanan
 public class DetailPemesanan {
 
     // menambahkan data detail pemesanan
-    public static boolean tambah(model.DetailPemesanan detailPemesanan) {
+    public static boolean tambah(model.DetailPemesanan detail) {
         String sql = "insert into detail_pemesanan "
-                + "(id_pemesanan, id_detail_jasa, harga_jasa, subtotal) "
-                + "values (?, ?, ?, ?)";
+                   + "(id_pemesanan, id_detail_jasa, jumlah_jasa, "
+                   + "harga_jasa, subtotal) values (?, ?, ?, ?, ?)";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, detailPemesanan.getIdPemesanan());
-                ps.setInt(2, detailPemesanan.getIdDetailJasa());
-                ps.setInt(3, detailPemesanan.getHargaJasa());
-                ps.setInt(4, detailPemesanan.getSubtotal());
+            ps.setInt(1, detail.getIdPemesanan());
+            ps.setInt(2, detail.getIdDetailJasa());
+            ps.setInt(3, detail.getJumlahJasa());
+            ps.setInt(4, detail.getHargaJasa());
+            ps.setInt(5, detail.getSubtotal());
 
-                return ps.executeUpdate() > 0;
-            }
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal menambahkan detail pemesanan: " + e.getMessage());
@@ -42,34 +33,53 @@ public class DetailPemesanan {
 
     // menampilkan seluruh data detail pemesanan
     public static List<model.DetailPemesanan> tampil() {
-        List<model.DetailPemesanan> daftarDetailPemesanan = new ArrayList<>();
+        List<model.DetailPemesanan> daftar = new ArrayList<>();
+        String sql = "select * from detail_pemesanan "
+                   + "order by id_detail_pemesanan";
 
-        String sql = "select * from detail_pemesanan";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return daftarDetailPemesanan;
+            while (rs.next()) {
+                daftar.add(new model.DetailPemesanan(
+                    rs.getInt("id_detail_pemesanan"),
+                    rs.getInt("id_pemesanan"),
+                    rs.getInt("id_detail_jasa"),
+                    rs.getInt("jumlah_jasa"),
+                    rs.getInt("harga_jasa"),
+                    rs.getInt("subtotal")
+                ));
             }
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
+        } catch (SQLException e) {
+            System.out.println("gagal menampilkan detail pemesanan: " + e.getMessage());
+        }
 
+        return daftar;
+    }
+
+    // menampilkan detail berdasarkan id pemesanan
+    public static List<model.DetailPemesanan> tampilBerdasarkanPemesanan(int idPemesanan) {
+        List<model.DetailPemesanan> daftar = new ArrayList<>();
+        String sql = "select * from detail_pemesanan "
+                   + "where id_pemesanan = ? order by id_detail_pemesanan";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idPemesanan);
+
+            try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    model.DetailPemesanan detailPemesanan =
-                            new model.DetailPemesanan();
-
-                    detailPemesanan.setIdDetailPemesanan(
-                            rs.getInt("id_detail_pemesanan"));
-                    detailPemesanan.setIdPemesanan(
-                            rs.getInt("id_pemesanan"));
-                    detailPemesanan.setIdDetailJasa(
-                            rs.getInt("id_detail_jasa"));
-                    detailPemesanan.setHargaJasa(
-                            rs.getInt("harga_jasa"));
-                    detailPemesanan.setSubtotal(
-                            rs.getInt("subtotal"));
-
-                    daftarDetailPemesanan.add(detailPemesanan);
+                    daftar.add(new model.DetailPemesanan(
+                        rs.getInt("id_detail_pemesanan"),
+                        rs.getInt("id_pemesanan"),
+                        rs.getInt("id_detail_jasa"),
+                        rs.getInt("jumlah_jasa"),
+                        rs.getInt("harga_jasa"),
+                        rs.getInt("subtotal")
+                    ));
                 }
             }
 
@@ -77,30 +87,26 @@ public class DetailPemesanan {
             System.out.println("gagal menampilkan detail pemesanan: " + e.getMessage());
         }
 
-        return daftarDetailPemesanan;
+        return daftar;
     }
 
     // mengubah data detail pemesanan
-    public static boolean ubah(model.DetailPemesanan detailPemesanan) {
-        String sql = "update detail_pemesanan set "
-                + "id_pemesanan = ?, id_detail_jasa = ?, "
-                + "harga_jasa = ?, subtotal = ? "
-                + "where id_detail_pemesanan = ?";
+    public static boolean ubah(model.DetailPemesanan detail) {
+        String sql = "update detail_pemesanan set id_pemesanan = ?, "
+                   + "id_detail_jasa = ?, jumlah_jasa = ?, harga_jasa = ?, "
+                   + "subtotal = ? where id_detail_pemesanan = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, detailPemesanan.getIdPemesanan());
-                ps.setInt(2, detailPemesanan.getIdDetailJasa());
-                ps.setInt(3, detailPemesanan.getHargaJasa());
-                ps.setInt(4, detailPemesanan.getSubtotal());
-                ps.setInt(5, detailPemesanan.getIdDetailPemesanan());
+            ps.setInt(1, detail.getIdPemesanan());
+            ps.setInt(2, detail.getIdDetailJasa());
+            ps.setInt(3, detail.getJumlahJasa());
+            ps.setInt(4, detail.getHargaJasa());
+            ps.setInt(5, detail.getSubtotal());
+            ps.setInt(6, detail.getIdDetailPemesanan());
 
-                return ps.executeUpdate() > 0;
-            }
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal mengubah detail pemesanan: " + e.getMessage());
@@ -108,21 +114,16 @@ public class DetailPemesanan {
         }
     }
 
-    // menghapus detail pemesanan berdasarkan id
+    // menghapus data detail pemesanan
     public static boolean hapus(int idDetailPemesanan) {
         String sql = "delete from detail_pemesanan "
-                + "where id_detail_pemesanan = ?";
+                   + "where id_detail_pemesanan = ?";
 
-        try (Connection koneksi = DatabaseConnection.getConnection()) {
-            if (koneksi == null) {
-                return false;
-            }
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
-                ps.setInt(1, idDetailPemesanan);
-
-                return ps.executeUpdate() > 0;
-            }
+            ps.setInt(1, idDetailPemesanan);
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
             System.out.println("gagal menghapus detail pemesanan: " + e.getMessage());
