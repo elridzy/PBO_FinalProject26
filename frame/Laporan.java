@@ -12,7 +12,6 @@ public class Laporan extends JPanel {
         setLayout(new BorderLayout());
         setBackground(new Color(245, 247, 250));
 
-        // membuat tab laporan
         JTabbedPane tab = new JTabbedPane();
 
         // tab ulasan
@@ -21,18 +20,16 @@ public class Laporan extends JPanel {
                 controller.Ulasan.class,
                 model.Ulasan.class,
                 "idUlasan",
-
-                // memilih pemesanan berdasarkan nama customer
-                FieldConfig.pilihanPemesanan(),
-
-                // memilih rating dari 1 sampai 5
+                FieldConfig.pilihanDetailPemesanan(),
                 FieldConfig.pilihanTetap(
                         "Rating",
                         "rating",
-                        "1", "2", "3", "4", "5"
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5"
                 ),
-
-                // mengisi komentar ulasan
                 new FieldConfig("Komentar", "komentar", false)
         ));
 

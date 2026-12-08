@@ -12,7 +12,6 @@ public class Transaksi extends JPanel {
         setLayout(new BorderLayout());
         setBackground(new Color(245, 247, 250));
 
-        // membuat tab transaksi
         JTabbedPane tab = new JTabbedPane();
 
         // tab pemesanan
@@ -21,13 +20,11 @@ public class Transaksi extends JPanel {
                 controller.Pemesanan.class,
                 model.Pemesanan.class,
                 "idPemesanan",
-
                 FieldConfig.pilihanPemesananCustomer(
                         controller.Customer.class,
                         "idCustomer",
                         "namaCustomer"
                 ),
-
                 FieldConfig.pilihanTetap(
                         "Status Pemesanan",
                         "statusPemesanan",
@@ -44,9 +41,7 @@ public class Transaksi extends JPanel {
                 controller.DetailPemesanan.class,
                 model.DetailPemesanan.class,
                 "idDetailPemesanan",
-
                 FieldConfig.pilihanPemesanan(),
-
                 FieldConfig.pilihan(
                         "Kategori Jasa",
                         "idKategoriJasa",
@@ -54,7 +49,6 @@ public class Transaksi extends JPanel {
                         "idKategoriJasa",
                         "namaKategori"
                 ),
-
                 FieldConfig.pilihan(
                         "Nama Jasa",
                         "idDetailJasa",
@@ -62,7 +56,6 @@ public class Transaksi extends JPanel {
                         "idDetailJasa",
                         "namaJasa"
                 ),
-
                 new FieldConfig("Jumlah Jasa", "jumlahJasa", true),
                 new FieldConfig("Harga per 1 Jasa", "hargaJasa", true),
                 new FieldConfig("Total Harga Jasa", "subtotal", true)
@@ -74,11 +67,8 @@ public class Transaksi extends JPanel {
                 controller.Pembayaran.class,
                 model.Pembayaran.class,
                 "idPembayaran",
-
                 FieldConfig.pilihanPemesanan(),
-
                 new FieldConfig("Jumlah Pembayaran", "jumlahPembayaran", true),
-
                 FieldConfig.pilihanTetap(
                         "Status Pembayaran",
                         "statusPembayaran",

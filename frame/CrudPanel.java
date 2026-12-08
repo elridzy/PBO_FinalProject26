@@ -25,6 +25,8 @@ class FieldConfig {
 
     boolean pemesanan;
     boolean pemesananCustomer;
+    boolean detailPemesanan;
+
     List<String> pilihanTetap;
 
     // konfigurasi field teks atau angka
@@ -84,6 +86,21 @@ class FieldConfig {
         return field;
     }
 
+    // konfigurasi dropdown detail pemesanan untuk ulasan
+    public static FieldConfig pilihanDetailPemesanan() {
+
+        FieldConfig field = new FieldConfig(
+                "Pemesanan",
+                "idDetailPemesanan",
+                false
+        );
+
+        field.dropdown = true;
+        field.detailPemesanan = true;
+
+        return field;
+    }
+
     // konfigurasi dropdown customer untuk pemesanan baru
     public static FieldConfig pilihanPemesananCustomer(
             Class<?> controller,
@@ -91,7 +108,7 @@ class FieldConfig {
             String labelProperty) {
 
         FieldConfig field = pilihan(
-                "Pemesanan",
+                "Customer",
                 "idCustomer",
                 controller,
                 idProperty,
@@ -200,13 +217,11 @@ public class CrudPanel<T> extends JPanel {
                 BorderFactory.createEmptyBorder(15, 15, 15, 15)
         ));
 
-        // membuat susunan input satu kolom ke bawah
         JPanel panelInput = new JPanel(
                 new GridLayout(0, 1, 10, 10)
         );
 
         panelInput.setOpaque(false);
-
         inputs.clear();
 
         // membuat input sesuai konfigurasi field
@@ -247,9 +262,10 @@ public class CrudPanel<T> extends JPanel {
                 ));
 
                 // membatasi input field yang dihitung otomatis
-                if (field.property.equals("hargaJasa")
-                        || field.property.equals("subtotal")
-                        || field.property.equals("jumlahPembayaran")) {
+                if (field.property.equals("subtotal")
+                        || field.property.equals("jumlahPembayaran")
+                        || (field.property.equals("hargaJasa")
+                        && cariIndexField("idDetailJasa") >= 0)) {
 
                     textField.setEditable(false);
                     textField.setBackground(new Color(235, 240, 247));
@@ -260,10 +276,8 @@ public class CrudPanel<T> extends JPanel {
 
             inputs.add(input);
 
-            // menempatkan label di atas input
             panelField.add(label, BorderLayout.NORTH);
 
-            // membatasi lebar input tanpa mengubah lebar form
             JPanel pembungkusInput = new JPanel(
                     new FlowLayout(FlowLayout.LEFT, 0, 0)
             );
@@ -272,7 +286,6 @@ public class CrudPanel<T> extends JPanel {
             pembungkusInput.add(input);
 
             panelField.add(pembungkusInput, BorderLayout.CENTER);
-
             panelInput.add(panelField);
         }
 
@@ -323,9 +336,7 @@ public class CrudPanel<T> extends JPanel {
         panel.setBackground(putih);
         panel.setBorder(BorderFactory.createLineBorder(garis));
 
-        // menambahkan kolom nomor di awal tabel
         String[] kolom = new String[fields.length + 1];
-
         kolom[0] = "No";
 
         for (int i = 0; i < fields.length; i++) {
@@ -346,18 +357,15 @@ public class CrudPanel<T> extends JPanel {
         table.setRowHeight(35);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // memperjelas garis pembatas tabel
         table.setShowGrid(true);
         table.setShowHorizontalLines(true);
         table.setShowVerticalLines(true);
         table.setGridColor(new Color(185, 195, 210));
         table.setIntercellSpacing(new Dimension(1, 1));
 
-        // mengatur warna baris yang dipilih
         table.setSelectionBackground(new Color(210, 228, 250));
         table.setSelectionForeground(teks);
 
-        // mengatur tampilan header tabel
         table.getTableHeader().setFont(
                 new Font("Segoe UI", Font.BOLD, 12)
         );
@@ -370,7 +378,6 @@ public class CrudPanel<T> extends JPanel {
         table.getTableHeader().setReorderingAllowed(false);
         table.getTableHeader().setPreferredSize(new Dimension(0, 38));
 
-        // mengatur posisi isi tabel
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
         renderer.setHorizontalAlignment(SwingConstants.CENTER);
 
@@ -380,7 +387,6 @@ public class CrudPanel<T> extends JPanel {
                     .setCellRenderer(renderer);
         }
 
-        // mengatur lebar kolom nomor agar tetap ringkas
         table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
 
         table.getColumnModel().getColumn(0).setMinWidth(45);
@@ -401,9 +407,7 @@ public class CrudPanel<T> extends JPanel {
     }
 
     // mengambil nilai dari getter model
-    private Object ambilNilai(
-            Object objek,
-            String property) throws Exception {
+    private Object ambilNilai(Object objek, String property) throws Exception {
 
         String namaGetter = "get"
                 + property.substring(0, 1).toUpperCase()
@@ -434,17 +438,13 @@ public class CrudPanel<T> extends JPanel {
 
             Class<?> tipe = method.getParameterTypes()[0];
 
-            // mengisi field integer
             if (tipe == int.class || tipe == Integer.class) {
-
                 method.invoke(objek, Integer.parseInt(
                         String.valueOf(nilai)
                 ));
-
                 return;
             }
 
-            // mengisi field string
             if (tipe == String.class) {
                 method.invoke(objek, String.valueOf(nilai));
                 return;
@@ -456,7 +456,7 @@ public class CrudPanel<T> extends JPanel {
         );
     }
 
-    // memanggil method tampil dari controller berdasarkan nama package
+    // memanggil method tampil dari controller
     private List<?> panggilTampil(String namaController) throws Exception {
 
         Class<?> kelas = Class.forName("controller." + namaController);
@@ -539,8 +539,7 @@ public class CrudPanel<T> extends JPanel {
 
             Object idData = ambilNilai(customer, "idCustomer");
 
-            if (String.valueOf(idData).equals(
-                    String.valueOf(idCustomer))) {
+            if (String.valueOf(idData).equals(String.valueOf(idCustomer))) {
 
                 namaCustomer = String.valueOf(
                         ambilNilai(customer, "namaCustomer")
@@ -551,6 +550,46 @@ public class CrudPanel<T> extends JPanel {
         }
 
         return "Pemesanan " + idPemesanan + " - " + namaCustomer;
+    }
+
+    // mencari label pemesanan berdasarkan id detail pemesanan
+    private String cariLabelDariDetailPemesanan(
+            Object idDetailPemesanan) throws Exception {
+
+        List<?> daftarDetail = panggilTampil("DetailPemesanan");
+        List<?> daftarPemesanan = panggilTampil("Pemesanan");
+        List<?> daftarCustomer = panggilTampil("Customer");
+
+        for (Object detail : daftarDetail) {
+
+            Object idDetail = ambilNilai(detail, "idDetailPemesanan");
+
+            if (String.valueOf(idDetail).equals(
+                    String.valueOf(idDetailPemesanan))) {
+
+                Object idPemesanan = ambilNilai(detail, "idPemesanan");
+
+                for (Object pemesanan : daftarPemesanan) {
+
+                    Object id = ambilNilai(pemesanan, "idPemesanan");
+
+                    if (String.valueOf(id).equals(
+                            String.valueOf(idPemesanan))) {
+
+                        Object idCustomer =
+                                ambilNilai(pemesanan, "idCustomer");
+
+                        return buatLabelPemesanan(
+                                idPemesanan,
+                                idCustomer,
+                                daftarCustomer
+                        );
+                    }
+                }
+            }
+        }
+
+        return "Pemesanan tidak ditemukan";
     }
 
     // memuat pilihan dropdown
@@ -596,6 +635,25 @@ public class CrudPanel<T> extends JPanel {
                 return;
             }
 
+            // memuat pilihan detail pemesanan untuk ulasan
+            if (field.detailPemesanan) {
+
+                List<?> daftarDetail = panggilTampil("DetailPemesanan");
+
+                for (Object detail : daftarDetail) {
+
+                    Object idDetail =
+                            ambilNilai(detail, "idDetailPemesanan");
+
+                    String label =
+                            cariLabelDariDetailPemesanan(idDetail);
+
+                    combo.addItem(new PilihanData(idDetail, label));
+                }
+
+                return;
+            }
+
             // memuat pilihan customer untuk pemesanan baru
             if (field.pemesananCustomer) {
 
@@ -609,7 +667,7 @@ public class CrudPanel<T> extends JPanel {
 
                     combo.addItem(new PilihanData(
                             id,
-                            "Pemesanan " + id + " - " + nama
+                            String.valueOf(nama)
                     ));
                 }
 
@@ -832,7 +890,6 @@ public class CrudPanel<T> extends JPanel {
             long total = 0;
 
             for (Object detail : daftar) {
-
                 total += Integer.parseInt(
                         String.valueOf(ambilNilai(detail, "subtotal"))
                 );
@@ -843,7 +900,6 @@ public class CrudPanel<T> extends JPanel {
                 return;
             }
 
-            // menampilkan total pembayaran otomatis
             ((JTextField) inputPembayaran).setText(
                     String.valueOf(total)
             );
@@ -962,7 +1018,7 @@ public class CrudPanel<T> extends JPanel {
             return "";
         }
 
-        // mencari label pemesanan berdasarkan id
+        // mencari label pemesanan berdasarkan id pemesanan
         if (field.pemesanan) {
 
             List<?> daftarPemesanan = panggilTampil("Pemesanan");
@@ -989,7 +1045,12 @@ public class CrudPanel<T> extends JPanel {
             return "";
         }
 
-        // mencari label customer untuk pemesanan baru
+        // mencari label pemesanan dari id detail pemesanan
+        if (field.detailPemesanan) {
+            return cariLabelDariDetailPemesanan(idDicari);
+        }
+
+        // mencari nama customer
         if (field.pemesananCustomer) {
 
             Method method = field.lookupController.getMethod("tampil");
@@ -1002,9 +1063,7 @@ public class CrudPanel<T> extends JPanel {
                 if (String.valueOf(id).equals(
                         String.valueOf(idDicari))) {
 
-                    Object nama = ambilNilai(objek, field.lookupLabelProperty);
-
-                    return "Pemesanan " + id + " - " + nama;
+                    return ambilNilai(objek, field.lookupLabelProperty);
                 }
             }
 
@@ -1059,12 +1118,14 @@ public class CrudPanel<T> extends JPanel {
             Method method = controllerClass.getMethod("tampil");
             List<?> hasil = (List<?>) method.invoke(null);
 
+            // mengambil data customer untuk label pemesanan
+            List<?> daftarCustomer = panggilTampil("Customer");
+
             for (Object objek : hasil) {
 
                 T item = model.cast(objek);
                 data.add(item);
 
-                // menambahkan nomor urut pada tabel
                 Object[] baris = new Object[fields.length + 1];
                 baris[0] = data.size();
 
@@ -1073,8 +1134,23 @@ public class CrudPanel<T> extends JPanel {
                     FieldConfig field = fields[i];
                     Object nilai;
 
-                    // kategori jasa merupakan pilihan bantu, bukan field model detail pemesanan
-                    if (field.property.equals("idKategoriJasa")
+                    // menampilkan nomor pemesanan dan nama customer
+                    if (field.pemesananCustomer) {
+
+                        Object idPemesanan =
+                                ambilNilai(item, "idPemesanan");
+
+                        Object idCustomer =
+                                ambilNilai(item, "idCustomer");
+
+                        nilai = buatLabelPemesanan(
+                                idPemesanan,
+                                idCustomer,
+                                daftarCustomer
+                        );
+
+                    // menampilkan nama kategori pada detail pemesanan
+                    } else if (field.property.equals("idKategoriJasa")
                             && cariIndexField("idDetailJasa") >= 0) {
 
                         Object idJasa = ambilNilai(item, "idDetailJasa");
@@ -1086,7 +1162,6 @@ public class CrudPanel<T> extends JPanel {
 
                         nilai = ambilNilai(item, field.property);
 
-                        // menampilkan nama pilihan, bukan id
                         if (field.dropdown) {
                             nilai = cariNamaDropdown(field, nilai);
                         }
@@ -1114,7 +1189,6 @@ public class CrudPanel<T> extends JPanel {
 
         bersihkan();
 
-        // memperbarui seluruh pilihan dropdown
         sedangMemuat = true;
 
         for (int i = 0; i < fields.length; i++) {
@@ -1131,10 +1205,7 @@ public class CrudPanel<T> extends JPanel {
 
         sedangMemuat = false;
 
-        // memperbarui pilihan jasa sesuai kategori
         muatJasaBerdasarkanKategori();
-
-        // memuat ulang data tabel
         muatData();
     }
 
@@ -1174,7 +1245,6 @@ public class CrudPanel<T> extends JPanel {
                 FieldConfig field = fields[i];
                 JComponent input = inputs.get(i);
 
-                // kategori hanya digunakan sebagai filter dropdown jasa
                 if (field.property.equals("idKategoriJasa")
                         && cariIndexField("idDetailJasa") >= 0) {
                     continue;
@@ -1246,7 +1316,6 @@ public class CrudPanel<T> extends JPanel {
 
             T objek = model.getDeclaredConstructor().newInstance();
 
-            // mengisi id ketika melakukan perubahan
             if (ubah) {
                 aturNilai(objek, idProperty, idTerpilih);
             }
@@ -1257,7 +1326,6 @@ public class CrudPanel<T> extends JPanel {
                 FieldConfig field = fields[i];
                 JComponent input = inputs.get(i);
 
-                // melewati kategori karena bukan field pada model detail pemesanan
                 if (field.property.equals("idKategoriJasa")
                         && cariIndexField("idDetailJasa") >= 0) {
                     continue;
@@ -1290,7 +1358,6 @@ public class CrudPanel<T> extends JPanel {
                             return;
                         }
 
-                        // memvalidasi jumlah jasa
                         if (field.property.equals("jumlahJasa")
                                 && (int) nilai < 1) {
 
@@ -1298,7 +1365,6 @@ public class CrudPanel<T> extends JPanel {
                             return;
                         }
 
-                        // memvalidasi rating
                         if (field.property.equals("rating")
                                 && ((int) nilai < 1 || (int) nilai > 5)) {
 
@@ -1346,7 +1412,6 @@ public class CrudPanel<T> extends JPanel {
 
             } else {
 
-                // menampilkan pesan khusus jika editor sudah mencapai batas maksimal
                 if (controllerClass.getSimpleName().equals("Editor") && !ubah) {
 
                     tampilPesan(
@@ -1439,14 +1504,12 @@ public class CrudPanel<T> extends JPanel {
 
         sedangMemuat = false;
 
-        // memuat ulang jasa berdasarkan kategori yang dipilih
         if (cariIndexField("idKategoriJasa") >= 0
                 && cariIndexField("idDetailJasa") >= 0) {
 
             muatJasaBerdasarkanKategori();
         }
 
-        // menghitung ulang pembayaran berdasarkan pemesanan terpilih
         if (cariIndexField("jumlahPembayaran") >= 0) {
             hitungJumlahPembayaran();
         }
