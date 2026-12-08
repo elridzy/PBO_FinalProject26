@@ -18,6 +18,21 @@ public class Dashboard extends JFrame {
     private JPanel statistik;
     private JButton tombolAktif;
 
+    // menyimpan jumlah data statistik
+    private final int[] jumlahData = new int[8];
+
+    // menyimpan nama data statistik
+    private final String[] namaData = {
+        "Customer",
+        "Editor",
+        "Kategori Jasa",
+        "Detail Jasa",
+        "Pemesanan",
+        "Detail Pemesanan",
+        "Pembayaran",
+        "Ulasan"
+    };
+
     public Dashboard() {
 
         setTitle("sekilasrv");
@@ -45,6 +60,9 @@ public class Dashboard extends JFrame {
         logo.setForeground(biru);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // membuat tombol refresh
+        JButton refresh = tombolRefresh();
+
         // membuat label menu
         JLabel menu = new JLabel("MENU");
 
@@ -52,17 +70,21 @@ public class Dashboard extends JFrame {
         menu.setForeground(Color.GRAY);
         menu.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+        // menambahkan logo, refresh, dan label menu
         navbar.add(logo);
-        navbar.add(Box.createVerticalStrut(35));
+        navbar.add(Box.createVerticalStrut(30));
+        navbar.add(refresh);
+        navbar.add(Box.createVerticalStrut(30));
         navbar.add(menu);
         navbar.add(Box.createVerticalStrut(15));
 
-        // membuat tombol navigasi
+        // membuat tombol navigasi halaman
         JButton dashboard = tombolMenu("Dashboard");
         JButton dataUtama = tombolMenu("Data Utama");
         JButton transaksi = tombolMenu("Transaksi");
         JButton laporan = tombolMenu("Laporan");
 
+        // menambahkan empat tombol navigasi
         navbar.add(dashboard);
         navbar.add(Box.createVerticalStrut(8));
         navbar.add(dataUtama);
@@ -100,6 +122,9 @@ public class Dashboard extends JFrame {
         laporan.addActionListener(e ->
                 pindahHalaman("laporan", laporan));
 
+        // mengatur aksi tombol refresh
+        refresh.addActionListener(e -> refreshSemuaData());
+
         // menampilkan dashboard pertama kali
         pindahHalaman("dashboard", dashboard);
     }
@@ -136,51 +161,31 @@ public class Dashboard extends JFrame {
         teksHeader.add(judul);
         teksHeader.add(subjudul);
 
-        // membuat tombol refresh
-        JButton refresh = new JButton("Refresh");
-
-        refresh.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        refresh.setBackground(biru);
-        refresh.setForeground(Color.WHITE);
-        refresh.setFocusPainted(false);
-        refresh.setBorderPainted(false);
-        refresh.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        refresh.setPreferredSize(new Dimension(100, 35));
-
-        JPanel panelRefresh = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT)
-        );
-
-        panelRefresh.setBackground(background);
-        panelRefresh.add(refresh);
-
+        // membuat header dashboard
         JPanel header = new JPanel(new BorderLayout());
 
         header.setBackground(background);
         header.add(teksHeader, BorderLayout.WEST);
-        header.add(panelRefresh, BorderLayout.EAST);
 
         // membuat panel statistik
         statistik = new JPanel();
 
         statistik.setBackground(background);
-        statistik.setLayout(new GridLayout(2, 4, 15, 15));
 
-        isiStatistik();
+        // mengambil data statistik pertama kali
+        refreshStatistik();
 
         // mengatur ulang kartu ketika ukuran panel berubah
-        statistik.addComponentListener(new java.awt.event.ComponentAdapter() {
+        statistik.addComponentListener(
+                new java.awt.event.ComponentAdapter() {
 
             @Override
             public void componentResized(
                     java.awt.event.ComponentEvent e) {
 
-                isiStatistik();
+                tampilkanKartuStatistik();
             }
         });
-
-        // menjalankan refresh statistik
-        refresh.addActionListener(e -> refreshStatistik());
 
         halaman.add(header, BorderLayout.NORTH);
         halaman.add(statistik, BorderLayout.CENTER);
@@ -188,8 +193,24 @@ public class Dashboard extends JFrame {
         return halaman;
     }
 
-    // mengisi kartu statistik
-    private void isiStatistik() {
+    // mengambil jumlah data dari controller
+    private void refreshStatistik() {
+
+        jumlahData[0] = controller.Customer.tampil().size();
+        jumlahData[1] = controller.Editor.tampil().size();
+        jumlahData[2] = controller.KategoriJasa.tampil().size();
+        jumlahData[3] = controller.DetailJasa.tampil().size();
+        jumlahData[4] = controller.Pemesanan.tampil().size();
+        jumlahData[5] = controller.DetailPemesanan.tampil().size();
+        jumlahData[6] = controller.Pembayaran.tampil().size();
+        jumlahData[7] = controller.Ulasan.tampil().size();
+
+        // memperbarui tampilan kartu
+        tampilkanKartuStatistik();
+    }
+
+    // mengatur tampilan kartu statistik
+    private void tampilkanKartuStatistik() {
 
         if (statistik == null) {
             return;
@@ -232,70 +253,49 @@ public class Dashboard extends JFrame {
             ukuranLabel = 11;
         }
 
-        // mengambil jumlah data dari controller
-        tambahStatistik(
-                "Customer",
-                controller.Customer.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
+        // membuat delapan kartu statistik
+        for (int i = 0; i < namaData.length; i++) {
 
-        tambahStatistik(
-                "Editor",
-                controller.Editor.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Kategori Jasa",
-                controller.KategoriJasa.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Detail Jasa",
-                controller.DetailJasa.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Pemesanan",
-                controller.Pemesanan.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Detail Pemesanan",
-                controller.DetailPemesanan.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Pembayaran",
-                controller.Pembayaran.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
-
-        tambahStatistik(
-                "Ulasan",
-                controller.Ulasan.tampil().size(),
-                ukuranAngka,
-                ukuranLabel
-        );
+            tambahStatistik(
+                    namaData[i],
+                    jumlahData[i],
+                    ukuranAngka,
+                    ukuranLabel
+            );
+        }
 
         statistik.revalidate();
         statistik.repaint();
     }
 
-    // memperbarui statistik
-    private void refreshStatistik() {
-        isiStatistik();
+    // memperbarui seluruh data aplikasi
+    private void refreshSemuaData() {
+
+        // memperbarui seluruh crud panel
+        perbaruiPanel(konten);
+
+        // memperbarui statistik dashboard
+        refreshStatistik();
+    }
+
+    // mencari dan memperbarui seluruh crud panel
+    private void perbaruiPanel(Component komponen) {
+
+        // memperbarui data jika komponen merupakan crud panel
+        if (komponen instanceof CrudPanel<?>) {
+
+            ((CrudPanel<?>) komponen).refreshData();
+        }
+
+        // memeriksa seluruh komponen di dalam panel
+        if (komponen instanceof Container) {
+
+            for (Component anak :
+                    ((Container) komponen).getComponents()) {
+
+                perbaruiPanel(anak);
+            }
+        }
     }
 
     // membuat kartu statistik
@@ -348,6 +348,31 @@ public class Dashboard extends JFrame {
         kartu.add(label);
 
         statistik.add(kartu);
+    }
+
+    // membuat tombol refresh berwarna biru
+    private JButton tombolRefresh() {
+
+        JButton button = new JButton("Refresh");
+
+        button.setMaximumSize(new Dimension(190, 42));
+        button.setPreferredSize(new Dimension(190, 42));
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        button.setHorizontalAlignment(SwingConstants.CENTER);
+
+        button.setFont(new Font(
+                "Segoe UI",
+                Font.BOLD,
+                14
+        ));
+
+        button.setBackground(biru);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        return button;
     }
 
     // membuat tombol navbar

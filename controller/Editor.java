@@ -2,11 +2,21 @@ package controller;
 
 import java.util.List;
 
-// class untuk mengatur controller editor
+// class untuk mengatur proses data editor
 public class Editor {
 
-    // menambahkan data editor
+    // menambahkan data editor dengan batas maksimal satu data
     public static boolean tambah(model.Editor editor) {
+
+        // memeriksa apakah data editor sudah tersedia
+        List<model.Editor> dataEditor = service.Editor.tampil();
+
+        // menolak penambahan jika sudah ada satu editor
+        if (dataEditor != null && !dataEditor.isEmpty()) {
+            return false;
+        }
+
+        // menambahkan data editor jika belum ada
         return service.Editor.tambah(editor);
     }
 
@@ -21,7 +31,7 @@ public class Editor {
     }
 
     // menghapus data editor
-    public static boolean hapus(int idEditor) {
-        return service.Editor.hapus(idEditor);
+    public static boolean hapus(int id_editor) {
+        return service.Editor.hapus(id_editor);
     }
 }

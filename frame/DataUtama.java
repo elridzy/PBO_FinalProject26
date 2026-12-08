@@ -48,7 +48,7 @@ public class DataUtama extends JPanel {
                 new FieldConfig("Nama Kategori", "namaKategori", false)
         ));
 
-        // tab detail jasa
+        // tab detail jasa tanpa input editor
         tab.addTab("Detail Jasa", new CrudPanel<>(
                 "Data Detail Jasa",
                 controller.DetailJasa.class,
@@ -61,14 +61,6 @@ public class DataUtama extends JPanel {
                         controller.KategoriJasa.class,
                         "idKategoriJasa",
                         "namaKategori"
-                ),
-
-                FieldConfig.pilihan(
-                        "Editor",
-                        "idEditor",
-                        controller.Editor.class,
-                        "idEditor",
-                        "namaEditor"
                 ),
 
                 new FieldConfig("Nama Jasa", "namaJasa", false),

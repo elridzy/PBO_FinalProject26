@@ -15,29 +15,6 @@ public class Laporan extends JPanel {
         // membuat tab laporan
         JTabbedPane tab = new JTabbedPane();
 
-        // tab pembayaran
-        tab.addTab("Pembayaran", new CrudPanel<>(
-                "Data Pembayaran",
-                controller.Pembayaran.class,
-                model.Pembayaran.class,
-                "idPembayaran",
-
-                FieldConfig.pilihanPemesanan(),
-
-                new FieldConfig(
-                        "Jumlah Pembayaran",
-                        "jumlahPembayaran",
-                        true
-                ),
-
-                FieldConfig.pilihanTetap(
-                        "Status Pembayaran",
-                        "statusPembayaran",
-                        "belum dibayar",
-                        "sudah dibayar"
-                )
-        ));
-
         // tab ulasan
         tab.addTab("Ulasan", new CrudPanel<>(
                 "Data Ulasan",
@@ -45,15 +22,17 @@ public class Laporan extends JPanel {
                 model.Ulasan.class,
                 "idUlasan",
 
-                FieldConfig.pilihan(
-                        "Detail Pemesanan",
-                        "idDetailPemesanan",
-                        controller.DetailPemesanan.class,
-                        "idDetailPemesanan",
-                        "idDetailPemesanan"
+                // memilih pemesanan berdasarkan nama customer
+                FieldConfig.pilihanPemesanan(),
+
+                // memilih rating dari 1 sampai 5
+                FieldConfig.pilihanTetap(
+                        "Rating",
+                        "rating",
+                        "1", "2", "3", "4", "5"
                 ),
 
-                new FieldConfig("Rating", "rating", true),
+                // mengisi komentar ulasan
                 new FieldConfig("Komentar", "komentar", false)
         ));
 
